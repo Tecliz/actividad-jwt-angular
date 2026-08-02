@@ -1,27 +1,33 @@
 # JwtAngular
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 17.3.17.
+Este proyecto fue generado con [Angular CLI](https://github.com/angular/angular-cli) versión 17.3.17.
 
-## Development server
+## Actividad: Autenticación JWT
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The application will automatically reload if you change any of the source files.
+Se implementó un flujo de autenticación JWT completo, agregando lógica a los siguientes archivos base del proyecto:
 
-## Code scaffolding
+### Archivos implementados
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+- **`src/app/auth/login/login.component.html`**: formulario reactivo con campos de usuario y contraseña, conectado mediante `formGroup` y `formControlName`. El botón de ingreso se deshabilita si el formulario es inválido.
 
-## Build
+- **`src/app/auth/login/login.component.ts`**: define el `FormGroup` (`formLogin`) usando `FormBuilder` con validadores `Validators.required`. El método `ingresar()` valida el formulario, llama a `AuthService.login()` y redirige a `/dashboard` si el login es exitoso.
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
+- **`src/app/core/services/auth.service.ts`**: servicio de autenticación que realiza la petición `POST` a la API de [DummyJSON](https://dummyjson.com/docs/auth), guarda el `accessToken` recibido en `localStorage`, y expone los métodos `getToken()` y `logout()`.
 
-## Running unit tests
+- **`src/app/core/interceptors/auth.interceptor.ts`**: interceptor HTTP (`HttpInterceptor`) que agrega automáticamente el header `Authorization: Bearer <token>` a cada petición saliente cuando existe un token almacenado.
 
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
+### API utilizada
 
-## Running end-to-end tests
+Se utilizó la API pública [DummyJSON](https://dummyjson.com/docs/auth) para simular el backend de autenticación.
 
-Run `ng e2e` to execute the end-to-end tests via a platform of your choice. To use this command, you need to first add a package that implements end-to-end testing capabilities.
+**Credenciales de prueba:**
+- Usuario: `emilys`
+- Contraseña: `emilyspass`
 
-## Further help
+### Flujo de la aplicación
 
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.io/cli) page.
+1. El usuario ingresa sus credenciales en `/login`.
+2. `AuthService` envía la petición a `https://dummyjson.com/auth/login`.
+3. Si es exitosa, el `accessToken` se guarda en `localStorage`.
+4. El usuario es redirigido a `/dashboard`.
+5. Cualquier petición HTTP posterior pasa por `AuthInterceptor`, que añade el token automáticamente en el header `Authorization`.

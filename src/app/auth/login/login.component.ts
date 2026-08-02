@@ -10,22 +10,34 @@ import { Router } from '@angular/router';
 
 export class LoginComponent {
 
-  /* Implementar:
-  
-  FormBuilder
-  Validators
-  AuthService
-  Router
-  login()
-  */
+  constructor(
+    private fb: FormBuilder,
+    private authService: AuthService,
+    private router: Router
+  ) { }
 
-  constructor() { }
-
-
-  formLogin = ''
+  formLogin = this.fb.group({
+    username: ['', Validators.required],
+    password: ['', Validators.required]
+  });
 
   ingresar() {
+    console.log('Formulario válido:', this.formLogin.valid);
+    console.log('Valores:', this.formLogin.value);
 
+    if (this.formLogin.invalid) {
+      return;
+    }
+
+    this.authService.login(this.formLogin.value as any).subscribe({
+      next: (res) => {
+        console.log('Login exitoso:', res);
+        this.router.navigate(['/dashboard']);
+      },
+      error: (err) => {
+        console.error('Error al iniciar sesión', err);
+      }
+    });
   }
 
 }
